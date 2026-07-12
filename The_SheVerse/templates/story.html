@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Story - SheVerse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@100;300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+     <style>
+        /* ── Custom Cursor Styles ────────────────────────── */
+        html, body {
+            /* Star head cursor */
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="%23e8a0bf" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>') 12 12, auto;
+        }
+
+        .star-trail {
+            position: fixed;
+            top: 0; left: 0;
+            width: 4px; height: 4px;
+            background: #e8a0bf;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            box-shadow: 0 0 8px #e8a0bf, 0 0 12px #f0c884;
+            animation: starFade 0.7s ease-out forwards;
+        }
+
+        @keyframes starFade {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* Ensure interactive elements still feel clickable */
+        a, button, .star, .legend-item { cursor: pointer; }
+        .story-container { max-width: 1100px; margin: 100px auto; padding: 40px 20px; }
+        .story-header { text-align: center; margin-bottom: 60px; }
+        .story-header h1 { font-family: 'Cormorant Garamond', serif; font-size: 3.5rem; font-style: italic; color: var(--text); }
+        .story-header p { font-family: 'Josefin Sans', sans-serif; opacity: 0.6; letter-spacing: 3px; text-transform: uppercase; margin-top: 10px; }
+        
+        /* Small Card Grid */
+        .mini-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+            gap: 25px; 
+            margin-top: 40px; 
+        }
+
+        .mini-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            transition: all 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .mini-card:hover {
+            background: rgba(255, 255, 255, 0.07);
+            transform: translateY(-5px);
+            border-color: var(--accent);
+        }
+
+        .mini-card h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            color: var(--accent);
+            margin-bottom: 15px;
+        }
+
+        .mini-card p {
+            font-family: 'Josefin Sans', sans-serif;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text);
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+
+        .contribution-tag {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 12px;
+            border-radius: 20px;
+            align-self: flex-start;
+        }
+
+        .back-link { 
+            display: inline-block; 
+            margin-bottom: 20px; 
+            color: var(--accent); 
+            text-decoration: none; 
+            font-weight: 600; 
+            font-family: 'Josefin Sans', sans-serif;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .mini-card { animation: fadeIn 0.6s ease forwards; }
+
+        /* ── Modal Styling ── */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 10000; 
+            inset: 0; 
+            background: rgba(4, 3, 15, 0.9); 
+            backdrop-filter: blur(10px);
+            align-items: center; 
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 700px;
+            width: 100%;
+            position: relative;
+            box-shadow: 0 0 40px rgba(232, 160, 191, 0.1);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        #modal-body-text {
+            font-family: 'Josefin Sans', sans-serif;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text);
+            opacity: 0.9;
+            margin-top: 20px;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2rem;
+            color: var(--accent);
+            cursor: pointer;
+            line-height: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <nav class="navbar">
+        <div class="logo">SheVerse</div>
+    </nav>
+
+    <div class="story-container">
+        <a href="{{ url_for('blog') }}" class="back-link">← Return to Constellation</a>        
+        <div class="story-header">
+            <h1 id="main-title">Loading...</h1>
+            <p id="category-tag">Collection</p>
+        </div>
+
+        <div class="mini-grid" id="card-container">
+            </div>
+    </div>
+
+<script>
+    const database = {
+    "rights-story": {
+        title: "The Frontlines of Justice",
+        category: "Rights",
+        women: [
+            { 
+                name: "Savitribai Phule", 
+                text: "India's first female teacher who opened the first school for girls in 1848.", 
+                tag: "Education",
+                longStory: "In 1848, Savitribai Phule stepped out of her home to do the unthinkable: teach girls. As she walked to school, she was met with a barrage of stones, mud, and verbal abuse from those who believed education was not for women. Instead of retreating, Savitribai began carrying a spare saree in her bag. She would arrive at school covered in filth, change into a clean garment, and start her lessons with a smile. She realized that the mind could not be stained by the mud thrown at the body. Her quiet defiance paved the way for millions of Indian girls to pick up a pen for the first time."
+            },
+            { 
+                name: "Rosa Parks", 
+                text: "The catalyst for the US Civil Rights Movement by refusing to give up her bus seat.", 
+                tag: "Civil Rights",
+                longStory: "On a cold December evening in Alabama, Rosa Parks was asked to give up her seat to a white passenger. While history often says she was 'tired,' Rosa later clarified that she was not physically tired, but 'tired of giving in.' Her quiet 'No' was not an act of fatigue, but a calculated spark of rebellion. By refusing to stand up, she stood up for the dignity of an entire race. Her arrest triggered the Montgomery Bus Boycott, a 381-day protest that broke the back of segregation laws. She proved that one person’s refusal to accept injustice can shift the moral compass of an entire nation."
+            },
+            { 
+                name: "Malala Yousafzai", 
+                text: "Survived the Taliban to become a global voice for every girl's right to learn.", 
+                tag: "Advocacy",
+                longStory: "Growing up in the Swat Valley, Malala refused to let the Taliban’s ban on female education silence her. She began writing a secret diary for the BBC under a pseudonym, describing her fear and her love for books. Even after being targeted and shot at point-blank range on her school bus, her spirit remained bulletproof. When she woke up in a British hospital, she didn't ask for revenge; she asked for her schoolbag. Malala turned her trauma into a global movement, becoming the youngest Nobel Peace Prize laureate and reminding the world that 'one child, one teacher, one book, and one pen can change the world.'"
+            },
+            { 
+                name: "Emmeline Pankhurst", 
+                text: "Organized the UK suffragette movement, fighting for women's right to vote.", 
+                tag: "Suffrage",
+                longStory: "Emmeline Pankhurst grew tired of the polite requests for women's suffrage that had been ignored for decades. She founded the Women's Social and Political Union with the motto 'Deeds, not words.' Her life became a cycle of protests, arrests, and brutal hunger strikes. She was once described as 'a reed with the spirit of a lion.' Even when imprisoned and force-fed, she refused to back down, believing that the right to vote was the cornerstone of all other freedoms. Her militant courage eventually forced the British government to recognize women as equal citizens, changing the face of democracy forever."
+            },
+            { 
+                name: "Gloria Steinem", 
+                text: "Journalist and leader who shaped the second-wave feminist movement.", 
+                tag: "Feminism",
+                longStory: "Gloria Steinem realized early on that to change the world, she had to expose its hidden inequalities. In a daring move, she went undercover as a 'Playboy Bunny' to reveal the exploitative and demeaning conditions women faced in high-profile clubs. Her exposé was a cultural bombshell that launched her as a leading voice for women's liberation. She co-founded 'Ms. Magazine,' creating a space where topics like domestic violence and reproductive rights—previously considered 'private issues'—were brought into the light of public debate. Her journey taught a generation that 'the truth will set you free, but first, it will piss you off.'"
+            }
+        ]
+    },
+    "innovation-story": {
+        title: "Architects of the Future",
+        category: "Innovation",
+        women: [
+            { 
+                name: "Ada Lovelace", 
+                text: "The 19th-century mathematician who wrote the world's first computer program.", 
+                tag: "Computing",
+                longStory: "While her contemporaries saw Charles Babbage’s 'Analytical Engine' as a mere machine for crunching numbers, Ada Lovelace saw a digital orchestra. She envisioned a future where machines could create music and art, not just solve equations. In her detailed notes, she wrote what is now recognized as the world’s first computer algorithm. She called her approach 'poetical science,' blending her father Lord Byron’s imagination with her mother’s logic. She understood, a century before the first electronic computer was ever built, that technology would eventually become a tool for human creativity and universal connection."
+            },
+            { 
+                name: "Katherine Johnson", 
+                text: "NASA mathematician whose trajectory calculations sent humans to the moon.", 
+                tag: "Space",
+                longStory: "In an era of segregation and primitive computing, Katherine Johnson was the 'human computer' NASA relied on for its most dangerous missions. Before John Glenn’s historic orbit of the Earth, he famously distrusted the new IBM machines, asking the engineers to 'get the girl' to check the numbers by hand. 'If she says they're good,' he said, 'then I'm ready to go.' Katherine’s calculations were perfect, as always. Despite facing both racial and gender barriers, she mapped the path to the stars, proving that brilliance knows no color and that the most complex problems can be solved with a sharp pencil and an even sharper mind."
+            },
+            { 
+                name: "Grace Hopper", 
+                text: "US Navy Admiral who pioneered the first compiler and COBOL language.", 
+                tag: "Programming",
+                longStory: "Grace Hopper, known as 'Amazing Grace,' was a pioneer who believed that computers should be accessible to everyone, not just mathematicians. When she proposed a program that could translate English commands into machine code, her colleagues told her it was impossible because 'computers didn't understand English.' She did it anyway, creating the first compiler. She was famous for carrying 'nanoseconds' (pieces of wire representing the distance light travels in a billionth of a second) to explain complex concepts. Her legacy is the COBOL language, which still runs much of the world’s banking systems today, proving that 'the most dangerous phrase in the language is, ‘We’ve always done it this way.’'"
+            },
+            { 
+                name: "Marie Curie", 
+                text: "Discovered Radium and remains the only person with two different Nobel sciences.", 
+                tag: "Physics",
+                longStory: "Marie Curie’s journey was one of pure, grueling persistence. Working in a drafty, makeshift shed with no floor, she spent years stirring boiling vats of pitchblende with a heavy iron rod to isolate tiny, glowing specks of Radium. She faced constant poverty and the skepticism of a male-dominated scientific community. Even after winning her first Nobel Prize, she was nearly blocked from her second due to personal scandals. She persevered, becoming the only person to win Nobel Prizes in two different scientific fields. Her dedication was so total that her notebooks are still radioactive today—a permanent, glowing testament to her sacrifice for the sake of human knowledge."
+            },
+            { 
+                name: "Hedy Lamarr", 
+                text: "Hollywood star who co-invented the technology that paved the way for Wi-Fi.", 
+                tag: "Invention",
+                longStory: "During the Golden Age of Hollywood, Hedy Lamarr was marketed as the 'most beautiful woman in the world.' But at night, she retired to her invention table. Horrified by the Nazi threat during WWII, she co-invented a 'frequency-hopping' system to make radio-guided torpedoes impossible to jam. When she offered the invention to the Navy, they told her she should sell war bonds instead of trying to be an inventor. Decades later, her 'Spread Spectrum' technology became the foundational architecture for Wi-Fi, Bluetooth, and GPS. She proved that a woman can be a screen icon and a technical genius simultaneously, even if the world isn't ready to see both at once."
+            }
+        ]
+    },
+    "arts-story": {
+        title: "The Color of Identity",
+        category: "Arts",
+        women: [
+            { 
+                name: "Frida Kahlo", 
+                text: "Mexican painter who turned pain and identity into globally recognized icons.", 
+                tag: "Painting",
+                longStory: "At age 18, a tragic trolley accident left Frida Kahlo with a broken spine and a lifetime of chronic pain. Confined to her bed for months, she had a mirror installed above her and began painting self-portraits. 'I paint myself because I am so often alone,' she said, 'and because I am the subject I know best.' She didn't hide her scars or her suffering; she transformed them into vibrant, surrealist masterpieces that challenged traditional ideas of beauty and womanhood. Frida’s art became a bridge between her internal world and the external reality, proving that pain, when channeled through creativity, can become an immortal source of strength."
+            },
+            { 
+                name: "Maya Angelou", 
+                text: "A literary giant whose poetry and memoirs spoke truths about the human spirit.", 
+                tag: "Literature",
+                longStory: "After experiencing a profound childhood trauma, Maya Angelou stopped speaking for almost five years. During this period of silence, she listened intently to the world around her, memorizing books and observing the nuances of human emotion. When she finally regained her voice, it was with a power and rhythm that would move millions. Her memoir, 'I Know Why the Caged Bird Sings,' broke barriers as a poetic exploration of trauma, race, and womanhood. Maya taught the world that 'you may encounter many defeats, but you must not be defeated,' using her voice to heal herself and provide a blueprint for resilience to everyone who heard her."
+            },
+            { 
+                name: "Zaha Hadid", 
+                text: "The first woman to win the Pritzker Prize, known for her neo-futuristic architecture.", 
+                tag: "Architecture",
+                longStory: "For many years, Zaha Hadid was known as a 'paper architect'—someone whose designs were considered so radical and gravity-defying that they could never be built. She faced immense resistance in a field dominated by men who preferred straight lines and traditional structures. Zaha refused to simplify her vision of 'fluid' architecture. Eventually, the world caught up to her. Her designs, like the Heydar Aliyev Center, look like waves frozen in time, showing that steel and concrete can be as graceful as water. She shattered the 'glass ceiling' of architecture, proving that the future belongs to those who dare to imagine the impossible."
+            },
+            { 
+                name: "Artemisia Gentileschi", 
+                text: "A Baroque master who broke gender barriers in the 17th-century art world.", 
+                tag: "Fine Art",
+                longStory: "In the 1600s, women were expected to paint only still lifes or portraits of their families. Artemisia Gentileschi defied these limits, painting powerful biblical and historical scenes with a raw, visceral intensity. After suffering a horrific assault and enduring a humiliating public trial where she was tortured to 'prove' her truth, she channeled her anger into her work. Her masterpiece, 'Judith Slaying Holofernes,' depicts a woman of incredible physical and emotional strength. She became the first woman admitted to the Academy of the Arts in Florence, turning her personal survival into a legendary career that outshone the masters of her time."
+            },
+            { 
+                name: "Nina Simone", 
+                text: "Musical genius who used her voice as a weapon for civil rights through soul and jazz.", 
+                tag: "Music",
+                longStory: "Nina Simone was a child prodigy who trained to be the first Black female classical pianist in America. When she was denied admission to a prestigious music conservatory due to her race, her path shifted, but her genius remained. She began playing in jazz clubs, blending classical technique with soulful blues. When the Civil Rights movement began, she didn't just sing; she protested. Her songs like 'Mississippi Goddam' became anthems of the era, though they cost her commercial success. Nina believed that 'an artist's duty is to reflect the times,' and she used her piano and her gravelly, haunting voice to demand justice for her people."
+            }
+        ]
+    },
+    "local-hero-story": {
+        title: "Quietly Extraordinary",
+        category: "Local Heroes",
+        women: [
+            { 
+                name: "Sindhutai Sapkal", 
+                text: "Indian social worker who dedicated her life to raising over 1,000 orphans.", 
+                tag: "Social Work",
+                longStory: "Abandoned by her husband and family while nine months pregnant, Sindhutai Sapkal gave birth in a cow shelter. She had to cut her own umbilical cord with a sharp stone and beg for food to survive. Instead of sinking into despair, she noticed the hundreds of orphans living in the streets and railway stations. She began to adopt them, begging even harder to feed her 'children.' Over decades, she raised more than 1,000 orphans, many of whom became doctors and lawyers. Known as 'Mai' (Mother), she showed that the deepest poverty cannot stop a heart that is rich in compassion and determination."
+            },
+            { 
+                name: "Wangari Maathai", 
+                text: "Environmentalist who led the Green Belt Movement in Kenya, planting 30M trees.", 
+                tag: "Environment",
+                longStory: "Wangari Maathai noticed that the streams in her native Kenya were drying up and the soil was eroding. She realized that the solution lay in the hands of the people. She started the Green Belt Movement, encouraging local women to plant trees to protect the environment and improve their quality of life. Despite being beaten, tear-gassed, and imprisoned by an oppressive government that feared her influence, she never stopped planting. 'It's the little things citizens do. That's what will make the difference,' she said. Her movement eventually planted over 30 million trees and made her the first African woman to receive the Nobel Peace Prize."
+            },
+            { 
+                name: "Florence Nightingale", 
+                text: "The founder of modern nursing who revolutionized hospital sanitation.", 
+                tag: "Healthcare",
+                longStory: "Born into a wealthy family, Florence Nightingale rejected a life of leisure to pursue nursing—a job then considered lowly and unsanitary. During the Crimean War, she arrived at a military hospital to find soldiers dying more from infection than from their wounds. She worked tirelessly, scrubbing floors and implementing basic hygiene that reduced the death rate by two-thirds. At night, she moved through the dark wards with a small lamp, offering comfort to the dying. Her data-driven approach to healthcare transformed nursing into a science and a respected profession, proving that empathy is most powerful when combined with rigorous observation and action."
+            },
+            { 
+                name: "Jane Addams", 
+                text: "Founder of Hull House and the first American woman Nobel Peace Prize winner.", 
+                tag: "Community",
+                longStory: "Jane Addams believed that to truly help the poor, one must live among them as a neighbor. She founded Hull House in a crowded immigrant neighborhood in Chicago, providing a nursery, a library, and citizenship classes. She fought for child labor laws and better working conditions for women, often facing criticism from powerful businessmen. She was a tireless advocate for peace, even when it was unpopular during World War I. By building a community centered on mutual respect rather than charity, she became the first American woman to win the Nobel Peace Prize, proving that the strength of a nation lies in how it treats its most vulnerable."
+            },
+            { 
+                name: "Irena Sendler", 
+                text: "Polish social worker who smuggled 2,500 children out of the Warsaw Ghetto.", 
+                tag: "Humanitarian",
+                longStory: "During the Nazi occupation of Poland, Irena Sendler used her position as a social worker to enter the Warsaw Ghetto. Knowing the children faced certain death, she began a secret operation to smuggle them out in toolboxes, ambulances, and even through sewer pipes. She kept their real names on thin strips of paper hidden in glass jars, which she buried under an apple tree so they could find their families later. Even when she was caught and her legs were broken by the Gestapo, she never gave up a single name. She saved 2,500 lives, proving that even in the darkest hours of history, a single person can preserve the light of humanity."
+            }
+        ]
+    }
+};
+
+// ── FETCH DATABASE DATA FROM FLASK ──
+const dbStories = [
+    {% for woman in women %}
+    {
+        name: "{{ woman.name|e }}",
+        text: "{{ woman.summary|e }}",
+        tag: "{{ woman.tag|e }}",
+        longStory: "{{ woman.long_story|e|replace('\n', ' ') }}"
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+// Initialization
+const params = new URLSearchParams(window.location.search);
+const storyId = params.get('id');
+const data = database[storyId];
+
+if (data) {
+    // Merge database stories into the static category
+    const allWomen = [...data.women, ...dbStories];
+    
+    document.getElementById('main-title').innerHTML = `<em>${data.title}</em>`;
+    document.getElementById('category-tag').textContent = data.category;
+    
+    const container = document.getElementById('card-container');
+    container.innerHTML = allWomen.map((woman, index) => `
+        <div class="mini-card" style="animation-delay: ${index * 0.1}s" onclick="openStoryFromList(${index})">
+            <div>
+                <h2>${woman.name}</h2>
+                <p>${woman.text}</p>
+            </div>
+            <span class="contribution-tag">${woman.tag}</span>
+        </div>
+    `).join('');
+
+    // Global variable to keep the current list for the modal
+    window.currentWomenList = allWomen;
+}
+
+// Modal Functions
+function openStoryFromList(index) {
+    const person = window.currentWomenList[index];
+    document.getElementById('modal-title').innerText = person.name;
+    document.getElementById('modal-body-text').innerText = person.longStory || "The full story of this pioneer is being added to the archives. Stay tuned!";
+    document.getElementById('storyModal').style.display = 'flex';
+}
+
+function closeModal() {
+    document.getElementById('storyModal').style.display = 'none';
+}
+
+// Close modal if user clicks outside the box
+window.onclick = function(event) {
+    const modal = document.getElementById('storyModal');
+    if (event.target == modal) {
+        closeModal();
+    }
+}
+
+// Star Trail
+document.addEventListener('mousemove', function(e) {
+        const trail = document.createElement('div');
+        trail.className = 'star-trail';
+        trail.style.left = e.clientX + 'px';
+        trail.style.top = e.clientY + 'px';
+        
+        const driftX = (Math.random() - 0.5) * 6;
+        const driftY = (Math.random() - 0.5) * 6;
+        trail.style.transform = `translate(${driftX}px, ${driftY}px)`;
+
+        document.body.appendChild(trail);
+        
+        setTimeout(() => {
+            trail.remove();
+        }, 700);
+    });
+</script>
+
+<div id="storyModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <h2 id="modal-title"></h2>
+        <div id="modal-body-text"></div>
+    </div>
+</div>
+</body>
+</html>

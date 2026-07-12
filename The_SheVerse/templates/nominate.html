@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact - SheVerse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@100;300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* ── Custom Cursor Styles ────────────────────────── */
+        html, body {
+            /* Star head cursor */
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="%23e8a0bf" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>') 12 12, auto;
+        }
+
+        .star-trail {
+            position: fixed;
+            top: 0; left: 0;
+            width: 4px; height: 4px;
+            background: #e8a0bf;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            box-shadow: 0 0 8px #e8a0bf, 0 0 12px #f0c884;
+            animation: starFade 0.7s ease-out forwards;
+        }
+
+        @keyframes starFade {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* Ensure interactive elements still feel clickable */
+        a, button, .star, .legend-item { cursor: pointer; }
+    /* ── Shared form variable palette ── */
+    :root {
+        --sheverse-bg:          #0a0812;
+        --sheverse-surface:     rgba(255, 255, 255, 0.04);
+        --sheverse-border:      rgba(255, 255, 255, 0.12);
+        --sheverse-border-focus: rgba(212, 175, 100, 0.65);
+        --sheverse-gold:        #d4af64;
+        --sheverse-gold-glow:   rgba(212, 175, 100, 0.18);
+        --sheverse-text:        #e8e0d4;
+        --sheverse-muted:       rgba(232, 224, 212, 0.45);
+        --font-display:         'Cormorant Garamond', Georgia, serif;
+        --font-body:            'Josefin Sans', sans-serif;
+    }
+
+    /* ── Wrapper — positional only, no visual styles ── */
+    .select-wrapper {
+        position: relative;
+        display:  block;
+        width:    100%;
+    }
+
+    /* ── Select — styled to exactly match input/textarea from style.css ── */
+    .select-wrapper select {
+        -webkit-appearance: none;
+        -moz-appearance:    none;
+        appearance:         none;
+
+        display:        block;
+        width:          100%;
+
+        /* Mirror input box styles — adjust values to match your style.css */
+        padding:        0.75rem 2.5rem 0.75rem 1rem;
+        font-family:    var(--font-body);
+        font-size:      0.78rem;
+        font-weight:    300;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color:          var(--sheverse-text);
+        background:     var(--sheverse-surface);
+        border:         1px solid var(--sheverse-border);
+        border-radius:  2px;
+
+        cursor: pointer;
+        transition: border-color 0.3s ease,
+                    background   0.3s ease,
+                    box-shadow   0.3s ease;
+    }
+
+    /* Placeholder / disabled option */
+    .select-wrapper select option[disabled] {
+        color:      var(--sheverse-muted);
+        background: #0e0b18;
+    }
+
+    /* All non-disabled options */
+    .select-wrapper select option {
+        background:     #0e0b18;
+        color:          var(--sheverse-text);
+        font-family:    var(--font-body);
+        font-size:      0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding:        0.5rem 1rem;
+    }
+
+    /* Hover / focus states */
+    .select-wrapper select:hover {
+        border-color: rgba(212, 175, 100, 0.35);
+        background:   rgba(255, 255, 255, 0.06);
+    }
+
+    .select-wrapper select:focus {
+        outline:      none;
+        border-color: var(--sheverse-border-focus);
+        background:   rgba(212, 175, 100, 0.05);
+        box-shadow:   0 0 0 3px var(--sheverse-gold-glow),
+                      inset 0 1px 0 rgba(212, 175, 100, 0.08);
+    }
+
+    /* ── Decorative ✦ icon ── */
+    .select-wrapper .select-icon {
+        position:       absolute;
+        right:          1rem;
+        top:            50%;
+        transform:      translateY(-50%);
+
+        font-size:      0.7rem;
+        color:          var(--sheverse-gold);
+        opacity:        0.7;
+
+        pointer-events: none;
+        transition:     opacity   0.3s ease,
+                        transform 0.3s ease;
+    }
+
+    .select-wrapper:hover .select-icon,
+    .select-wrapper select:focus ~ .select-icon {
+        opacity:   1;
+        transform: translateY(-50%) rotate(45deg);
+    }
+
+    /* ── Error state ── */
+    .select-wrapper select.error {
+        border-color: rgba(220, 80, 80, 0.7);
+        box-shadow:   0 0 0 3px rgba(220, 80, 80, 0.12);
+    }
+    </style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<!-- ── Navbar ── -->
+<nav class="navbar">
+    <h2>SheVerse</h2>
+    <ul>
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('about') }}">About</a></li>
+        <li><a href="{{ url_for('blog') }}">Blog</a></li>
+        {% if not current_user.is_authenticated %}
+        <li><a href="{{ url_for('nominate') }}">Nominate</a></li>
+        {% endif %}
+        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+        {% if current_user.is_authenticated %}
+            <li><a href="{{ url_for('admin_dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        {% endif %}
+    </ul>
+</nav>
+
+<!-- ── Contact Section ── -->
+<section class="contact">
+
+    <!-- Hero -->
+    <div class="contact-hero">
+        <span class="eyebrow">✦ &nbsp; Add to the Galaxy &nbsp; ✦</span>
+        <h1>Nominate a <em>Star</em></h1>
+        <p>Know a woman whose story deserves to shine? Tell us about her — and we'll place her light in the SheVerse constellation.</p>
+    </div>
+
+    <!-- Grid -->
+    <div class="contact-grid">
+
+        <!-- Info panel -->
+        <div class="contact-info">
+            <div class="info-card">
+                <span class="info-icon">🌟</span>
+                <h3>Who Can You Nominate?</h3>
+                <p>Anyone — a historical figure, a local hero, a family member, a colleague. If her story inspires you, she belongs in the universe.</p>
+            </div>
+            <div class="info-card">
+                <span class="info-icon">✨</span>
+                <h3>What Happens Next?</h3>
+                <p>Our team reviews every submission. Approved stars are added to the galaxy map and the Constellation Library for all to explore.</p>
+            </div>
+            <div class="info-card">
+                <span class="info-icon">💫</span>
+                <h3>Every Voice Counts</h3>
+                <p>SheVerse grows through community. Your nomination is an act of remembrance — making sure her light is never forgotten.</p>
+            </div>
+        </div>
+
+        <!-- Form card -->
+        <div class="form-card">
+
+            <!-- Form itself -->
+            <form id="contactForm" method="POST" action="{{ url_for('suggest') }}">
+                <div class="form-label-group">
+                    <label class="form-label" for="name">Her Name</label>
+                    <input type="text" id="name" name="name" placeholder="e.g. Priya Sharma" required>
+                </div>
+
+                <div class="form-label-group">
+                    <label class="form-label" for="category">Category</label>
+                    <div class="select-wrapper">
+                        <select name="category" id="category" required>
+                            <option value="" disabled selected>Select a Constellation…</option>
+                            <option value="rights-story">Rights</option>
+                            <option value="innovation-story">Innovation</option>
+                            <option value="arts-story">Arts</option>
+                            <option value="local-hero-story">Local Heroes</option>
+                        </select>
+                        <span class="select-icon">✦</span>
+                    </div>
+                </div>
+
+                <div class="form-label-group">
+                    <label class="form-label" for="email">Your Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="you@example.com" required>
+                </div>
+
+                <div class="form-label-group">
+                    <label class="form-label" for="message">Her Story</label>
+                    <textarea id="message" name="long_story" placeholder="Tell us who she is..." maxlength="600" required></textarea>
+                    <div class="char-count" id="charCount">0 / 600</div>
+                </div>
+
+                <input type="hidden" name="tag" value="Community Nomination">
+                <input type="hidden" name="summary" value="A story submitted by our community members.">
+
+                <button type="submit">✦ &nbsp; Submit Nomination</button>
+                <p id="formMessage"></p>
+            </form>
+
+            <!-- Success state (hidden until submit) -->
+            <div class="success-state" id="successState">
+                <span class="success-icon">⭐</span>
+                <h3>Her Star Has Been Added!</h3>
+                <p>Thank you for your nomination. We'll review her story and place her light in the SheVerse galaxy.</p>
+                <button class="reset-btn" onclick="resetForm()">Nominate Another</button>
+            </div>
+
+        </div>
+    </div>
+
+</section>
+
+<script src="js/script.js"></script>
+<script>
+    /* Particles */
+    (function () {
+        const c = document.getElementById('particles');
+        if (!c) return;
+        for (let i = 0; i < 24; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const s = Math.random() * 3 + 1;
+            p.style.cssText = `width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${Math.random()*18+10}s;animation-delay:${Math.random()*12}s;`;
+            c.appendChild(p);
+        }
+    })();
+
+    /* Theme */
+    function toggleTheme() {
+        const root = document.documentElement;
+        const btn  = document.querySelector('.theme-btn');
+        if (root.dataset.theme === 'light') {
+            delete root.dataset.theme; btn.textContent = '☀️';
+        } else {
+            root.dataset.theme = 'light'; btn.textContent = '🌙';
+        }
+    }
+
+    /* Char counter */
+    const textarea  = document.getElementById('message');
+    const charCount = document.getElementById('charCount');
+    textarea.addEventListener('input', () => {
+        const len = textarea.value.length;
+        charCount.textContent = `${len} / 600`;
+        charCount.classList.toggle('warn', len > 500);
+    });
+
+
+    document.addEventListener('mousemove', function(e) {
+        const trail = document.createElement('div');
+        trail.className = 'star-trail';
+        trail.style.left = e.clientX + 'px';
+        trail.style.top = e.clientY + 'px';
+        
+        // Random slight drift for sparkle effect
+        const driftX = (Math.random() - 0.5) * 6;
+        const driftY = (Math.random() - 0.5) * 6;
+        trail.style.transform = `translate(${driftX}px, ${driftY}px)`;
+
+        document.body.appendChild(trail);
+        
+        // Remove from DOM after animation completes
+        setTimeout(() => {
+            trail.remove();
+        }, 700);
+    });
+
+    /* Form validation & backend submit */
+    document.getElementById('contactForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const name    = document.getElementById('name');
+        const email   = document.getElementById('email');
+        const message = document.getElementById('message');
+        const category = document.getElementById('category');
+        const msg     = document.getElementById('formMessage');
+        const btn     = this.querySelector('button[type="submit"]');
+
+        let valid = true;
+        [name, email, message].forEach(f => f.classList.remove('error'));
+        category.classList.remove('error');
+
+        // Basic Validation
+        if (!name.value.trim()) { name.classList.add('error'); valid = false; }
+        if (!email.value.trim() || !email.value.includes('@')) { email.classList.add('error'); valid = false; }
+        if (!message.value.trim()) { message.classList.add('error'); valid = false; }
+        if (!category.value) { category.classList.add('error'); valid = false; }
+
+        if (!valid) {
+            msg.textContent = '✦ Please fill in all fields correctly.';
+            msg.className = 'error-msg show';
+            return;
+        }
+
+        // Visual loading state
+        btn.classList.add('loading');
+        btn.disabled = true;
+        btn.innerHTML = '✦ &nbsp; Sending to the Stars…';
+
+        // Prepare data for Flask
+        const formData = new FormData(this);
+
+        // Send to backend
+        fetch("{{ url_for('suggest') }}", {
+            method: "POST",
+            body: formData
+        })
+        .then(response => {
+            if (response.ok) {
+                document.getElementById('contactForm').style.display = 'none';
+                document.getElementById('successState').classList.add('visible');
+            } else {
+                throw new Error('Server error');
+            }
+        })
+        .catch(error => {
+            btn.classList.remove('loading');
+            btn.disabled = false;
+            btn.innerHTML = '✦ &nbsp; Submit Nomination';
+            msg.textContent = '✦ Connection lost. Please try again.';
+            msg.className = 'error-msg show';
+        });
+    });
+
+    function resetForm() {
+        const form = document.getElementById('contactForm');
+        form.reset();
+        form.style.display = 'block';
+        charCount.textContent = '0 / 600';
+        document.getElementById('formMessage').className = '';
+        document.getElementById('successState').classList.remove('visible');
+        const btn = form.querySelector('button[type="submit"]');
+        btn.classList.remove('loading');
+        btn.disabled = false;
+        btn.innerHTML = '✦ &nbsp; Submit Nomination';
+    }
+</script>
+</body>
+</html>

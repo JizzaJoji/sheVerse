@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login — SheVerse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@100;300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:      #04030f;
+            --surface: rgba(255,255,255,0.04);
+            --border:  rgba(255,255,255,0.08);
+            --accent:  #e8a0bf;
+            --accent2: #c97ab4;
+            --accent3: #7b5ea7;
+            --gold:    #f0c884;
+            --text:    #e8e0f0;
+            --muted:   rgba(232,224,240,0.45);
+            --glow:    0 0 40px rgba(232,160,191,0.2);
+            --radius:  20px;
+        }
+        [data-theme="light"] {
+            --bg:      #faf7ff;
+            --surface: rgba(100,60,140,0.06);
+            --border:  rgba(100,60,140,0.12);
+            --accent:  #a0397a;
+            --accent2: #7b3fa0;
+            --accent3: #4a2080;
+            --gold:    #b8860b;
+            --text:    #1a0a2e;
+            --muted:   rgba(26,10,46,0.5);
+            --glow:    0 0 40px rgba(160,57,122,0.15);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Josefin Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+            transition: background 0.5s, color 0.5s;
+            
+        }
+        html, body {
+        /* This sets the global cursor to the shooting star (32x32px) */
+        /* The '0 0' ensures the clicking point (hotspot) is the tip of the star */
+        cursor: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMi4yNyAxOS4xNEwxOS4xNCAyLjI3TDIxLjczIDQuODZMNC44NiAyMS43M1oiIGZpbGw9IiNlOGEwYmYiLz48cGF0aCBkPSJNMTEgN0wxMS41IDguNUwxMyA5TDExLjUgOS41TDExIDExTDEwLjUgOS41TDkgOUwxMC41IDguNUwxMSA3WiIgZmlsbD0iI2YwYzg4NCIvPjwvc3ZnPg==') 0 0, auto;
+    }
+
+    /* Ensure clickable elements still show a hand, but you can change this to 'auto' 
+       if you want the star to remain visible over buttons. */
+    a, button, .star, .nav-links li, .pwd-toggle {
+        cursor: pointer;
+    }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background:
+                radial-gradient(ellipse 70% 60% at 20% 20%, rgba(123,94,167,0.22) 0%, transparent 60%),
+                radial-gradient(ellipse 55% 50% at 80% 80%, rgba(201,122,180,0.16) 0%, transparent 55%),
+                radial-gradient(ellipse 45% 40% at 55% 50%, rgba(232,160,191,0.08) 0%, transparent 50%);
+            pointer-events: none; z-index: 0;
+        }
+        [data-theme="light"] body::before { opacity: 0.55; }
+
+        #particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+        .particle {
+            position: absolute; border-radius: 50%;
+            background: var(--accent); opacity: 0;
+            animation: drift linear infinite;
+        }
+        @keyframes drift {
+            0%   { opacity: 0; transform: translateY(100vh) scale(0); }
+            10%  { opacity: 0.5; } 90% { opacity: 0.2; }
+            100% { opacity: 0; transform: translateY(-10vh) scale(1.5); }
+        }
+
+        .theme-btn {
+            position: fixed; top: 1.4rem; right: 1.6rem; z-index: 50;
+            background: var(--surface); border: 1px solid var(--border);
+            color: var(--text); width: 38px; height: 38px; border-radius: 50%;
+            cursor: pointer; font-size: 1rem;
+            display: flex; align-items: center; justify-content: center;
+            transition: transform 0.4s, box-shadow 0.3s;
+        }
+        .theme-btn:hover { transform: rotate(30deg) scale(1.1); box-shadow: var(--glow); }
+
+        .login-container {
+            position: relative; z-index: 1;
+            display: flex; align-items: center; justify-content: center;
+            width: 100%; min-height: 100vh; padding: 2rem;
+        }
+        .login-container::before {
+            content: '';
+            position: absolute;
+            width: 540px; height: 540px; border-radius: 50%;
+            border: 1px solid rgba(232,160,191,0.08);
+            animation: ringRotate 20s linear infinite;
+            pointer-events: none;
+        }
+        .login-container::after {
+            content: '';
+            position: absolute;
+            width: 380px; height: 380px; border-radius: 50%;
+            border: 1px dashed rgba(201,122,180,0.07);
+            animation: ringRotate 12s linear infinite reverse;
+            pointer-events: none;
+        }
+        @keyframes ringRotate { to { transform: rotate(360deg); } }
+
+        .login-glass-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
+            backdrop-filter: blur(24px) saturate(160%);
+            -webkit-backdrop-filter: blur(24px) saturate(160%);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 3.2rem 3rem;
+            width: 100%; max-width: 480px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08), var(--glow);
+            position: relative; overflow: hidden;
+            text-align: center;
+            opacity: 0;
+            animation: fadeUp 0.9s 0.2s cubic-bezier(0.34,1.56,0.64,1) forwards;
+            display: flex;
+            flex-direction: column;
+            max-height: 90vh; /* Keeps card on screen */
+        }
+
+        [data-theme="light"] .login-glass-card {
+            background: rgba(255,255,255,0.82);
+            box-shadow: 0 30px 80px rgba(100,60,140,0.16), inset 0 1px 0 rgba(255,255,255,0.9);
+        }
+
+        .login-glass-card::before {
+            content: '';
+            position: absolute; top: -50%; left: -60%;
+            width: 60%; height: 200%;
+            background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.04) 50%, transparent 60%);
+            animation: shimmer 5s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes shimmer {
+            0%,100% { left: -60%; opacity: 0; }
+            40%      { opacity: 1; }
+            60%      { left: 120%; opacity: 0; }
+        }
+
+        .login-glass-card::after {
+            content: '✦';
+            position: absolute; top: 1.2rem; right: 1.5rem;
+            font-size: 0.85rem; color: var(--accent); opacity: 0.25;
+            animation: spinSlow 12s linear infinite;
+        }
+        @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+        .login-eyebrow {
+            display: block;
+            font-size: 0.58rem; letter-spacing: 0.38em; text-transform: uppercase;
+            color: var(--accent); margin-bottom: 1rem;
+            opacity: 0; animation: fadeUp 0.7s 0.5s forwards;
+        }
+        .login-logo {
+            display: block; margin-bottom: 0.5rem;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.4rem; font-weight: 600; font-style: italic;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--gold) 60%, var(--accent2) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            opacity: 0;
+            animation: fadeUp 0.7s 0.4s forwards, logoShimmer 4s 1.2s ease-in-out infinite;
+        }
+        @keyframes logoShimmer {
+            0%,100% { filter: drop-shadow(0 0 8px rgba(232,160,191,0.35)); }
+            50%      { filter: drop-shadow(0 0 20px rgba(240,200,132,0.55)); }
+        }
+        .login-subtitle {
+            font-size: 0.65rem; letter-spacing: 0.1em; color: var(--muted);
+            margin-bottom: 2rem; line-height: 1.9;
+            opacity: 0; animation: fadeUp 0.7s 0.6s forwards;
+        }
+
+        .login-divider {
+            display: flex; align-items: center; gap: 0.8rem; margin-bottom: 2rem;
+            opacity: 0; animation: fadeUp 0.7s 0.65s forwards;
+        }
+        .login-divider::before, .login-divider::after {
+            content: ''; flex: 1; height: 1px;
+        }
+        .login-divider::before { background: linear-gradient(to right, transparent, var(--border)); }
+        .login-divider::after  { background: linear-gradient(to left,  transparent, var(--border)); }
+        .login-divider span { font-size: 0.58rem; letter-spacing: 0.22em; color: var(--muted); white-space: nowrap; }
+
+        .error-msg {
+            display: none; margin-bottom: 1.6rem;
+            padding: 0.75rem 1rem; border-radius: 10px;
+            font-size: 0.7rem; letter-spacing: 0.06em; line-height: 1.7; text-align: center;
+            background: rgba(224,57,106,0.1); border: 1px solid rgba(224,57,106,0.3); color: #e0396a;
+            animation: fadeUp 0.4s forwards;
+        }
+        .error-msg.show { display: block; }
+        html, body {
+            /* Star head cursor */
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="%23e8a0bf" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>') 12 12, auto;
+        }
+
+        .star-trail {
+            position: fixed;
+            top: 0; left: 0;
+            width: 4px; height: 4px;
+            background: #e8a0bf;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            box-shadow: 0 0 8px #e8a0bf, 0 0 12px #f0c884;
+            animation: starFade 0.7s ease-out forwards;
+        }
+
+        @keyframes starFade {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* Ensure interactive elements still feel clickable */
+        a, button, .star, .legend-item { cursor: pointer; }
+
+        .login-form { text-align: left; position: relative; z-index: 1; }
+
+        .form-label-group { position: relative; margin-bottom: 1.4rem; opacity: 0; }
+        .form-label-group:nth-child(1) { animation: fadeUp 0.7s 0.7s  forwards; }
+        .form-label-group:nth-child(2) { animation: fadeUp 0.7s 0.85s forwards; }
+
+        .form-label {
+            display: block; font-size: 0.58rem; font-weight: 600;
+            letter-spacing: 0.22em; text-transform: uppercase;
+            color: var(--accent); margin-bottom: 0.55rem; margin-left: 0.2rem;
+        }
+        .input-wrap { position: relative; }
+
+        input[type="text"], input[type="password"], input[type="email"] {
+            width: 100%;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border); border-radius: 12px;
+            padding: 0.85rem 2.8rem 0.85rem 1.1rem;
+            color: var(--text);
+            font-family: 'Josefin Sans', sans-serif;
+            font-size: 0.75rem; letter-spacing: 0.05em; outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+        }
+        [data-theme="light"] input { background: rgba(100,60,140,0.05); }
+        input::placeholder { color: var(--muted); }
+        input:focus {
+            border-color: var(--accent);
+            background: rgba(232,160,191,0.04);
+            box-shadow: 0 0 0 3px rgba(232,160,191,0.12), 0 0 20px rgba(232,160,191,0.08);
+        }
+
+        .pwd-toggle {
+            position: absolute; right: 0.9rem; top: 50%; transform: translateY(-50%);
+            background: none; border: none; cursor: pointer;
+            color: var(--muted); font-size: 0.95rem;
+            transition: color 0.3s; padding: 0; line-height: 1;
+        }
+        .pwd-toggle:hover { color: var(--accent); }
+
+        .login-btn-wrap { opacity: 0; animation: fadeUp 0.7s 1s forwards; }
+        .login-btn {
+            width: 100%; margin-top: 0.4rem; padding: 0.95rem;
+            background: linear-gradient(135deg, var(--accent3), var(--accent2));
+            border: none; border-radius: 40px; color: #fff;
+            font-family: 'Josefin Sans', sans-serif;
+            font-size: 0.68rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
+            cursor: pointer; position: relative; overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s, opacity 0.3s;
+        }
+        .login-btn::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.18), transparent);
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .login-btn:hover { transform: translateY(-3px); box-shadow: 0 14px 38px rgba(123,94,167,0.45); }
+        .login-btn:hover::before { opacity: 1; }
+        .login-btn:active { transform: translateY(0); }
+
+        .login-note {
+            margin-top: 2rem; font-size: 0.58rem; letter-spacing: 0.08em;
+            color: var(--muted); text-align: center; line-height: 1.9;
+            opacity: 0; animation: fadeUp 0.7s 1.1s forwards;
+            position: relative; z-index: 1;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .return-link {
+            display: inline-block;
+            margin-top: 1.5rem;
+            font-size: 0.58rem;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: var(--muted);
+            transition: color 0.3s, transform 0.3s;
+            cursor: pointer;
+           justify-self: center;
+        }
+
+        .return-link:hover {
+            color: var(--accent);
+            transform: translateX(-5px);
+        }
+
+        .sv-tabs { display: flex; gap: 0; margin-bottom: 1.8rem; background: var(--surface); border: 1px solid var(--border); border-radius: 40px; padding: 4px; position: relative; z-index: 1; }
+        .sv-tab  { flex: 1; padding: 0.52rem 1rem; border: none; border-radius: 36px; background: transparent; color: var(--muted); cursor: pointer; font-family: 'Josefin Sans', sans-serif; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; transition: color 0.3s, background 0.3s, box-shadow 0.3s; }
+        .sv-tab.active { background: linear-gradient(135deg, var(--accent3), var(--accent2)); color: #fff; box-shadow: 0 4px 16px rgba(123,94,167,0.35); }
+
+        .sv-panel { display: none; opacity: 0; }
+        
+        /* ++ ONLY SIGNUP PANEL SCROLLS ++ */
+        #sv-panel-signup.active {
+            display: block;
+            opacity: 1;
+            max-height: 420px; 
+            overflow-y: auto;
+            padding-right: 8px; 
+            padding-bottom: 15px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) transparent;
+            animation: svIn 0.4s ease forwards;
+        }
+        
+        /* Webkit scrollbar for signup section only */
+        #sv-panel-signup::-webkit-scrollbar { width: 4px; }
+        #sv-panel-signup::-webkit-scrollbar-track { background: transparent; }
+        #sv-panel-signup::-webkit-scrollbar-thumb { 
+            background: linear-gradient(to bottom, var(--accent), var(--accent2)); 
+            border-radius: 10px; 
+        }
+
+        #sv-panel-login.active { display: block; opacity: 1; animation: svIn 0.4s ease forwards; }
+
+        .sv-panel.active .form-label-group, .sv-panel.active .sv-btn-wrap, .sv-panel.active .login-divider {
+            opacity: 1 !important; animation: none !important;
+        }
+
+        @keyframes svIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        input.sv-ok    { border-color:#30c870; }
+        input.sv-err   { border-color:#e0396a; box-shadow:0 0 0 3px rgba(224,57,106,0.1); }
+
+        .sv-hint { display:none; font-size:0.55rem; letter-spacing:0.08em; margin-top:0.3rem; margin-left:0.2rem; }
+        .sv-hint.show { display:block; }
+        .sv-hint.ok  { color:#30c870; }
+        .sv-hint.err { color:#e0396a; }
+
+        .sv-bar-wrap { display:none; margin-top:0.5rem; }
+        .sv-bar-wrap.show { display:block; }
+        .sv-bar-track { height:3px; border-radius:2px; background:var(--border); overflow:hidden; margin-bottom:0.28rem; }
+        .sv-bar-fill  { height:100%; border-radius:2px; width:0; transition:width 0.4s,background 0.4s; }
+        .sv-bar-lbl   { font-size:0.53rem; letter-spacing:0.12em; text-transform:uppercase; }
+
+        .sv-btn-wrap { opacity:0; animation:fadeUp 0.7s 1s forwards; margin-top:0.4rem; }
+
+        @media (max-width: 500px) {
+            .login-glass-card { padding: 2.2rem 1.6rem; }
+            .login-logo { font-size: 2rem; }
+            #sv-panel-signup.active { max-height: 340px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="particles"></div>
+
+
+<div class="login-container">
+    <div class="login-glass-card">
+
+        <span class="login-eyebrow">✦ &nbsp; Restricted Access &nbsp; ✦</span>
+        <span class="login-logo">SheVerse Admin</span>
+        <p class="login-subtitle">Commander authentication required.<br>NB: Only authorised admin may enter.</p>
+
+        
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="error-msg show">✦ &nbsp; {{ messages[0] }}</div>
+          {% endif %}
+        {% endwith %}
+
+        <div class="sv-panel active" id="sv-panel-login">
+            <div class="login-divider"><span>ENTER CREDENTIALS</span></div>
+            <form method="POST" class="login-form" id="loginForm">
+                <div class="form-label-group">
+                    <label class="form-label" for="username">Commander Identity</label>
+                    <input type="text" name="username" id="username" placeholder="Username" required autocomplete="username">
+                </div>
+                <div class="form-label-group">
+                    <label class="form-label" for="password">Security Code</label>
+                    <div class="input-wrap">
+                        <input type="password" name="password" id="password" placeholder="••••••••" required autocomplete="current-password">
+                        <button type="button" class="pwd-toggle" id="pwdToggle" onclick="togglePassword()" aria-label="Toggle visibility">👁</button>
+                    </div>
+                </div>
+                <div class="login-btn-wrap">
+                    <button type="submit" class="login-btn" id="loginBtn">✦ &nbsp; Enter Universe &nbsp; ✦</button>
+                    <a href="{{ url_for('home') }}" class="return-link">← &nbsp; Return to Home</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* Particles */
+    (function () {
+        const wrap = document.getElementById('particles');
+        for (let i = 0; i < 22; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const s = Math.random() * 3 + 1;
+            p.style.cssText = `width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${Math.random()*18+10}s;animation-delay:${Math.random()*12}s;`;
+            wrap.appendChild(p);
+        }
+    })();
+
+    /* Theme */
+    function toggleTheme() {
+        const root = document.documentElement;
+        const btn  = document.getElementById('theme-toggle');
+        if (root.dataset.theme === 'light') {
+            delete root.dataset.theme; btn.textContent = '☀️';
+            localStorage.removeItem('sv-theme');
+        } else {
+            root.dataset.theme = 'light'; btn.textContent = '🌙';
+            localStorage.setItem('sv-theme', 'light');
+        }
+    }
+    (function () {
+        if (localStorage.getItem('sv-theme') === 'light') {
+            document.documentElement.dataset.theme = 'light';
+            const btn = document.getElementById('theme-toggle');
+            if (btn) btn.textContent = '🌙';
+        }
+    })();
+
+    /* Password toggle */
+    function togglePassword() {
+        const input = document.getElementById('password');
+        const btn   = document.getElementById('pwdToggle');
+        input.type  = input.type === 'password' ? 'text' : 'password';
+        btn.textContent = input.type === 'password' ? '👁' : '🙈';
+    }
+
+    /* Tabs */
+    function svTab(t) {
+        ['login','signup'].forEach(n => {
+            document.getElementById('sv-tab-'+n).classList.toggle('active', n===t);
+            document.getElementById('sv-panel-'+n).classList.toggle('active', n===t);
+        });
+        if (t === 'signup') {
+            document.getElementById('sv-panel-signup').scrollTop = 0;
+        }
+    }
+
+    function svToggle(id, btn) {
+        const i = document.getElementById(id);
+        i.type = i.type==='password' ? 'text' : 'password';
+        btn.textContent = i.type==='password' ? '👁' : '🙈';
+    }
+
+    function svHint(id, msg, cls) { const e=document.getElementById(id); e.textContent=msg; e.className='sv-hint show '+cls; }
+    
+    function svChkUname(el) {
+        const v=el.value.trim();
+        if(v.length<3) { el.className='sv-err'; svHint('sv-h-uname','At least 3 characters','err'); }
+        else if(/\s/.test(v)){ el.className='sv-err'; svHint('sv-h-uname','No spaces allowed','err'); }
+        else { el.className='sv-ok'; svHint('sv-h-uname','✓ Looks good','ok'); }
+    }
+
+    function svChkEmail(el) {
+        const ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value);
+        el.className=ok?'sv-ok':'sv-err';
+        svHint('sv-h-email', ok?'✓ Valid address':'Enter a valid email', ok?'ok':'err');
+    }
+
+    function svChkStrength(el) {
+        const v=el.value, bar=document.getElementById('sv-bar'), fill=document.getElementById('sv-bar-fill'), lbl=document.getElementById('sv-bar-lbl');
+        bar.classList.toggle('show', v.length>0);
+        if(!v.length) return;
+        let s=0;
+        if(v.length>=8) s++; if(/[A-Z]/.test(v)) s++; if(/[0-9]/.test(v)) s++; if(/[^A-Za-z0-9]/.test(v)) s++;
+        const L=[{w:'20%',bg:'#e0396a',t:'Weak'},{w:'45%',bg:'#e0a020',t:'Fair'},{w:'70%',bg:'#3ab8e0',t:'Good'},{w:'100%',bg:'#30c870',t:'Strong'}];
+        const l=L[Math.max(0,s-1)]; fill.style.width=l.w; fill.style.background=l.bg; lbl.textContent=l.t; lbl.style.color=l.bg;
+        if(document.getElementById('su-confirm').value) svChkConfirm(document.getElementById('su-confirm'));
+    }
+
+    function svChkConfirm(el) {
+        const ok=el.value===document.getElementById('su-pwd').value && el.value.length>0;
+        el.className=ok?'sv-ok':(el.value?'sv-err':'');
+        if(el.value) svHint('sv-h-confirm', ok?'✓ Passwords match':'Passwords do not match', ok?'ok':'err');
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function () {
+        const btn = document.getElementById('loginBtn');
+        btn.textContent = '✦ Authenticating…';
+        btn.style.opacity = '0.7'; btn.style.pointerEvents = 'none';
+    });
+    document.addEventListener('mousemove', function(e) {
+        const trail = document.createElement('div');
+        trail.className = 'star-trail';
+        trail.style.left = e.clientX + 'px';
+        trail.style.top = e.clientY + 'px';
+        
+        // Random slight drift for sparkle effect
+        const driftX = (Math.random() - 0.5) * 6;
+        const driftY = (Math.random() - 0.5) * 6;
+        trail.style.transform = `translate(${driftX}px, ${driftY}px)`;
+
+        document.body.appendChild(trail);
+        
+        // Remove from DOM after animation completes
+        setTimeout(() => {
+            trail.remove();
+        }, 700);
+    });
+</script>
+
+</body>
+</html>

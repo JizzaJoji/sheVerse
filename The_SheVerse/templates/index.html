@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SheVerse - Virtual Universe of Women</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@100;300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* ── Custom Cursor Styles ────────────────────────── */
+        html, body {
+            /* Star head cursor */
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="%23e8a0bf" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>') 12 12, auto;
+        }
+
+        .star-trail {
+            position: fixed;
+            top: 0; left: 0;
+            width: 4px; height: 4px;
+            background: #e8a0bf;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            box-shadow: 0 0 8px #e8a0bf, 0 0 12px #f0c884;
+            animation: starFade 0.7s ease-out forwards;
+        }
+
+        @keyframes starFade {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* Ensure interactive elements still feel clickable */
+        a, button, .star, .legend-item { cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<nav class="navbar">
+    <div class="logo">SheVerse</div>
+    <ul class="nav-links">
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('about') }}">About</a></li>
+        <li><a href="{{ url_for('blog') }}">Blog</a></li>
+        {% if not current_user.is_authenticated %}
+        <li><a href="{{ url_for('nominate') }}">Nominate</a></li>
+        {% endif %}
+        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+        {% if not current_user.is_authenticated %}
+        <li><a href="{{ url_for('login') }}">Login</a></li>
+        {% endif %}
+        {% if current_user.is_authenticated %}
+            <li><a href="{{ url_for('admin_dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        {% endif %}
+    </ul>
+</nav>
+
+<div class="hero">
+    <p class="hero-eyebrow">✦ &nbsp; Explore the Constellation &nbsp; ✦</p>
+    <h1>The Virtual Universe<br>of <em>Women</em></h1>
+    <p>Every star is a story. Navigate the galaxy and discover the luminous women who shaped our world — pioneers, artists, innovators, and everyday heroes.</p>
+</div>
+
+<section class="galaxy-container">
+    <div class="controls">
+        <button class="btn active" onclick="filterStars('all')"><span>All</span></button>
+        <button class="btn" onclick="filterStars('rights')"><span>Rights</span></button>
+        <button class="btn" onclick="filterStars('innovation')"><span>Innovation</span></button>
+        <button class="btn" onclick="filterStars('arts')"><span>Arts</span></button>
+        <button class="btn" onclick="filterStars('local')"><span>Local Heroes</span></button>
+    </div>
+    
+    <div id="galaxy" class="galaxy-map">
+        <div class="nebula"></div>
+        <div class="star rights"     onclick="openCard('Rights', 'Womens rights activist.')"   data-name="rights"></div>
+        <div class="star innovation" onclick="openCard('Innovation',     'Pioneer of technological advancement.')"  data-name="innovation"></div>
+        <div class="star arts"       onclick="openCard('Arts',      'Iconic artist of strength and identity.')" data-name="arts"></div>
+        <div class="star local"      onclick="openCard('Local Heroes',       'A teacher who transformed rural education.')" data-name="local"></div>
+    </div>
+
+    <div class="legend">
+        <div class="legend-item"><span class="legend-dot ld-rights"></span>Rights</div>
+        <div class="legend-item"><span class="legend-dot ld-innovation"></span>Innovation</div>
+        <div class="legend-item"><span class="legend-dot ld-arts"></span>Arts</div>
+        <div class="legend-item"><span class="legend-dot ld-local"></span>Local Heroes</div>
+    </div>
+</section>
+
+<div id="storyCard" class="card-overlay">
+    <div class="card-content">
+        <h3 id="cardTitle"></h3>
+        <p id="cardText"></p>
+        <div class="card-actions">
+            <button class="close-btn" onclick="closeCard()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/script.js"></script>
+<script>
+    /* ── Shooting Star Cursor Trail ───────────────────── */
+    document.addEventListener('mousemove', function(e) {
+        const trail = document.createElement('div');
+        trail.className = 'star-trail';
+        trail.style.left = e.clientX + 'px';
+        trail.style.top = e.clientY + 'px';
+        
+        // Randomly scatter the trail slightly for a shimmer effect
+        const driftX = (Math.random() - 0.5) * 8;
+        const driftY = (Math.random() - 0.5) * 8;
+        trail.style.setProperty('--drift-x', driftX + 'px');
+        trail.style.setProperty('--drift-y', driftY + 'px');
+
+        document.body.appendChild(trail);
+        
+        // Remove from DOM after animation
+        setTimeout(() => {
+            trail.remove();
+        }, 700);
+    });
+
+    /* ── Particles ───────────────────────────────────── */
+    (function spawnParticles() {
+        const container = document.getElementById('particles');
+        for (let i = 0; i < 28; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const size = Math.random() * 3 + 1;
+            p.style.cssText = `
+                width:${size}px; height:${size}px;
+                left:${Math.random()*100}%;
+                animation-duration:${Math.random()*18+10}s;
+                animation-delay:${Math.random()*12}s;
+                opacity:0;
+            `;
+            container.appendChild(p);
+        }
+    })();
+
+    /* ── Theme Toggle ────────────────────────────────── */
+    function toggleTheme() {
+        const root = document.documentElement;
+        const btn  = document.getElementById('theme-toggle');
+        if (root.dataset.theme === 'light') {
+            delete root.dataset.theme;
+            if(btn) btn.textContent = '☀️';
+        } else {
+            root.dataset.theme = 'light';
+            if(btn) btn.textContent = '🌙';
+        }
+    }
+
+    /* ── Filter Stars ────────────────────────────────── */
+    function filterStars(type) {
+        document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+        if(event) event.currentTarget.classList.add('active');
+        document.querySelectorAll('.star').forEach(s => {
+            const show = type === 'all' || s.classList.contains(type);
+            s.classList.toggle('hidden', !show);
+        });
+    }
+
+    /* ── Card ────────────────────────────────────────── */
+    function openCard(name, text) {
+        document.getElementById('cardTitle').textContent = name;
+        document.getElementById('cardText').textContent  = text;
+        const overlay = document.getElementById('storyCard');
+        overlay.classList.add('visible');
+        document.querySelector('.like-btn').classList.remove('liked');
+    }
+    function closeCard() {
+        document.getElementById('storyCard').classList.remove('visible');
+    }
+    function likeStar() {
+        document.querySelector('.like-btn').classList.toggle('liked');
+    }
+
+    /* Close on backdrop click */
+    document.getElementById('storyCard').addEventListener('click', function(e) {
+        if (e.target === this) closeCard();
+    });
+</script>
+</body>
+</html>

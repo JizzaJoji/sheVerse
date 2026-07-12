@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - SheVerse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@100;300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+     <style>
+        /* ── Custom Cursor Styles ────────────────────────── */
+        html, body {
+            /* Star head cursor */
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="%23e8a0bf" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>') 12 12, auto;
+        }
+
+        .star-trail {
+            position: fixed;
+            top: 0; left: 0;
+            width: 4px; height: 4px;
+            background: #e8a0bf;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            box-shadow: 0 0 8px #e8a0bf, 0 0 12px #f0c884;
+            animation: starFade 0.7s ease-out forwards;
+        }
+
+        @keyframes starFade {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* Ensure interactive elements still feel clickable */
+        a, button, .star, .legend-item { cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<!-- ── Navbar ── -->
+<nav class="navbar">
+    <h2>SheVerse</h2>
+    <ul>
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('about') }}">About</a></li>
+        <li><a href="{{ url_for('blog') }}">Blog</a></li>
+        {% if not current_user.is_authenticated %}
+        <li><a href="{{ url_for('nominate') }}">Nominate</a></li>
+        {% endif %}
+        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+{% if current_user.is_authenticated %}
+    <li><a href="{{ url_for('admin_dashboard') }}">Dashboard</a></li>
+    <li><a href="{{ url_for('logout') }}">Logout</a></li>
+{% endif %}
+    </ul>
+</nav>
+
+<!-- ── About Section ── -->
+<section class="about">
+
+    <!-- Hero -->
+    <div class="about-hero">
+        <p class="eyebrow">✦ &nbsp; Our Story &nbsp; ✦</p>
+        <h1>About <em>SheVerse</em></h1>
+        <p>SheVerse is a digital universe where every woman shines like a star — a space to discover, celebrate, and amplify the stories that shaped our world.</p>
+    </div>
+
+    <div class="divider"><span>✦</span></div>
+
+    <!-- Stats -->
+    <div class="stats">
+        <div class="stat-card">
+            <span class="stat-icon">📖</span>
+            <h2 id="counter1">0</h2>
+            <p>Stories Shared</p>
+        </div>
+        <div class="stat-card">
+            <span class="stat-icon">⭐</span>
+            <h2 id="counter2">0</h2>
+            <p>Women Celebrated</p>
+        </div>
+    </div>
+
+    <!-- Mission Cards -->
+    <div class="mission">
+        <div class="mission-card">
+            <span class="tag">Our Mission</span>
+            <h3>Illuminate Every Story</h3>
+            <p>We believe every woman's journey deserves to be seen. SheVerse maps the constellations of courage, creativity, and change-making across history and today.</p>
+        </div>
+        <div class="mission-card">
+            <span class="tag">Our Vision</span>
+            <h3>A Universe Without Limits</h3>
+            <p>From local heroes to global pioneers, our galaxy grows with every voice added. We're building a living archive of feminine power for generations to explore.</p>
+        </div>
+    </div>
+
+    <!-- Quote -->
+    <div class="quote-block">
+        <span class="quote-mark">"</span>
+        <blockquote>She is not just a star — she is the entire constellation.</blockquote>
+        <p class="quote-attr">✦ &nbsp; The SheVerse Manifesto &nbsp; ✦</p>
+    </div>
+
+</section>
+
+<script src="js/script.js"></script>
+<script>
+    /* Particles */
+    (function() {
+        const c = document.getElementById('particles');
+        for (let i = 0; i < 24; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const s = Math.random() * 3 + 1;
+            p.style.cssText = `width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${Math.random()*18+10}s;animation-delay:${Math.random()*12}s;`;
+            c.appendChild(p);
+        }
+    })();
+
+    /* Theme */
+    function toggleTheme() {
+        const root = document.documentElement;
+        const btn  = document.querySelector('.theme-btn');
+        if (root.dataset.theme === 'light') {
+            delete root.dataset.theme;
+            btn.textContent = '☀️';
+        } else {
+            root.dataset.theme = 'light';
+            btn.textContent = '🌙';
+        }
+    }
+
+    /* Animated counters */
+    function animateCounter(id, target, duration) {
+        const el = document.getElementById(id);
+        const start = performance.now();
+        function step(now) {
+            const p = Math.min((now - start) / duration, 1);
+            const ease = 1 - Math.pow(1 - p, 3);
+            el.textContent = Math.floor(ease * target).toLocaleString();
+            if (p < 1) requestAnimationFrame(step);
+            else el.textContent = target.toLocaleString();
+        }
+        requestAnimationFrame(step);
+    }
+
+    /* Trigger counters when stats scroll into view */
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (e.isIntersecting) {
+                animateCounter('counter1', 1240, 2000);
+                animateCounter('counter2',  387, 2000);
+                observer.disconnect();
+            }
+        });
+    }, { threshold: 0.3 });
+    observer.observe(document.querySelector('.stats'));
+    document.addEventListener('mousemove', function(e) {
+        const trail = document.createElement('div');
+        trail.className = 'star-trail';
+        trail.style.left = e.clientX + 'px';
+        trail.style.top = e.clientY + 'px';
+        
+        // Random slight drift for sparkle effect
+        const driftX = (Math.random() - 0.5) * 6;
+        const driftY = (Math.random() - 0.5) * 6;
+        trail.style.transform = `translate(${driftX}px, ${driftY}px)`;
+
+        document.body.appendChild(trail);
+        
+        // Remove from DOM after animation completes
+        setTimeout(() => {
+            trail.remove();
+        }, 700);
+    });
+</script>
+</body>
+</html>

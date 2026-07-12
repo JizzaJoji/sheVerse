@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog - SheVerse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@100;300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+     <style>
+        /* ── Custom Cursor Styles ────────────────────────── */
+        html, body {
+            /* Star head cursor */
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="%23e8a0bf" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>') 12 12, auto;
+        }
+
+        .star-trail {
+            position: fixed;
+            top: 0; left: 0;
+            width: 4px; height: 4px;
+            background: #e8a0bf;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            box-shadow: 0 0 8px #e8a0bf, 0 0 12px #f0c884;
+            animation: starFade 0.7s ease-out forwards;
+        }
+
+        @keyframes starFade {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* Ensure interactive elements still feel clickable */
+        a, button, .star, .legend-item { cursor: pointer; }
+        /* Existing structure preserved. Added centering logic for the grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            /* This is the key change to center the filtered cards */
+            justify-content: center; 
+        }
+
+        /* Specifically ensures that if there are fewer cards than a full row, 
+           they don't stretch but stay centered as a group */
+        .grid {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 350px));
+        }
+
+        .blog-card.hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<nav class="navbar">
+    <h2>SheVerse</h2>
+    <ul>
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('about') }}">About</a></li>
+        <li><a href="{{ url_for('blog') }}">Blog</a></li>
+        {% if not current_user.is_authenticated %}
+        <li><a href="{{ url_for('nominate') }}">Nominate</a></li>
+        {% endif %}
+        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+        {% if current_user.is_authenticated %}
+    <li><a href="{{ url_for('admin_dashboard') }}">Dashboard</a></li>
+    <li><a href="{{ url_for('logout') }}">Logout</a></li>
+{% endif %}
+    </ul>
+</nav>
+
+<section class="blog">
+
+    <div class="blog-hero">
+        <p class="eyebrow">✦ &nbsp; Read &amp; Explore &nbsp; ✦</p>
+        <h1><em>Constellation</em> Library</h1>
+        <p>Every story is a star. Browse our growing collection of women who dared, created, fought, and inspired — across every corner of the universe.</p>
+    </div>
+
+    <div class="filter-bar">
+        <button class="pill active" onclick="filterCards('all', this)">All</button>
+        <button class="pill" onclick="filterCards('rights', this)">Rights</button>
+        <button class="pill" onclick="filterCards('innovation', this)">Innovation</button>
+        <button class="pill" onclick="filterCards('arts', this)">Arts</button>
+        <button class="pill" onclick="filterCards('local', this)">Local Heroes</button>
+    </div>
+
+    <div class="grid">
+
+        <div class="blog-card" data-cat="rights">
+            <div class="card-bar"></div>
+            <div class="card-category">Rights</div>
+            <h3>Rights Story</h3>
+            <p>The women who stood at the frontlines of justice — demanding equality, dignity, and the right to be heard. Their courage rewrote history.</p>
+            <div class="card-footer">
+                <div class="card-meta"><span>6 min read</span><span>Inspiring</span></div>
+                <a href="{{ url_for('story', id='rights-story') }}" style="text-decoration:none">
+                    <div class="card-read">Read more</div>
+                </a>
+            </div>
+        </div>
+
+        <div class="blog-card" data-cat="innovation">
+            <div class="card-bar"></div>
+            <div class="card-category">Innovation</div>
+            <h3>Innovation Story</h3>
+            <p>Pioneers who coded, engineered, and invented the future — often uncredited, always unstoppable. Science and technology shaped by brilliant minds.</p>
+            <div class="card-footer">
+                <div class="card-meta"><span>5 min read</span><span>Pioneering</span></div>
+                <a href="{{ url_for('story', id='innovation-story') }}" style="text-decoration:none">
+                    <div class="card-read">Read more</div>
+                </a>
+            </div>
+        </div>
+
+        <div class="blog-card" data-cat="arts">
+            <div class="card-bar"></div>
+            <div class="card-category">Arts</div>
+            <h3>Arts Story</h3>
+            <p>Painters, writers, musicians, and filmmakers who poured pain, joy, and identity into their art — leaving the world irreversibly more beautiful.</p>
+            <div class="card-footer">
+                <div class="card-meta"><span>4 min read</span><span>Creative</span></div>
+                <a href="{{ url_for('story', id='arts-story') }}" style="text-decoration:none">
+                    <div class="card-read">Read more</div>
+                </a>
+            </div>
+        </div>
+
+        <div class="blog-card" data-cat="local">
+            <div class="card-bar"></div>
+            <div class="card-category">Local Heroes</div>
+            <h3>Local Hero Story</h3>
+            <p>Quietly extraordinary — the teachers, healers, and community builders whose impact echoes through the lives they've touched every single day.</p>
+            <div class="card-footer">
+                <div class="card-meta"><span>7 min read</span><span>Heartfelt</span></div>
+               <a href="{{ url_for('story', id='local-hero-story') }}" style="text-decoration:none">
+                    <div class="card-read">Read more</div>
+                </a>
+            </div>
+            
+        </div>
+
+    </div>
+</section>
+
+<script src="js/script.js"></script>
+<script>
+    /* Particles */
+    (function() {
+        const c = document.getElementById('particles');
+        for (let i = 0; i < 24; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const s = Math.random() * 3 + 1;
+            p.style.cssText = `width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${Math.random()*18+10}s;animation-delay:${Math.random()*12}s;`;
+            c.appendChild(p);
+        }
+    })();
+
+    /* Theme */
+    function toggleTheme() {
+        const root = document.documentElement;
+        const btn  = document.querySelector('.theme-btn');
+        if (root.dataset.theme === 'light') {
+            delete root.dataset.theme; btn.textContent = '☀️';
+        } else {
+            root.dataset.theme = 'light'; btn.textContent = '🌙';
+        }
+    }
+
+    /* Card reveal on scroll */
+    const cards = document.querySelectorAll('.blog-card');
+    const revealObs = new IntersectionObserver(entries => {
+        entries.forEach((e, i) => {
+            if (e.isIntersecting) {
+                setTimeout(() => e.target.classList.add('visible'), i * 120);
+                revealObs.unobserve(e.target);
+            }
+        });
+    }, { threshold: 0.15 });
+    cards.forEach(c => revealObs.observe(c));
+
+    /* Filter */
+    function filterCards(cat, btn) {
+        document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        cards.forEach(c => {
+            const match = cat === 'all' || c.dataset.cat === cat;
+            // Using display:none via the .hidden class ensures the grid recalculates layout
+            c.classList.toggle('hidden', !match);
+            if (match) c.classList.add('visible');
+        });
+    }
+    document.addEventListener('mousemove', function(e) {
+        const trail = document.createElement('div');
+        trail.className = 'star-trail';
+        trail.style.left = e.clientX + 'px';
+        trail.style.top = e.clientY + 'px';
+        
+        // Random slight drift for sparkle effect
+        const driftX = (Math.random() - 0.5) * 6;
+        const driftY = (Math.random() - 0.5) * 6;
+        trail.style.transform = `translate(${driftX}px, ${driftY}px)`;
+
+        document.body.appendChild(trail);
+        
+        // Remove from DOM after animation completes
+        setTimeout(() => {
+            trail.remove();
+        }, 700);
+    });
+</script>
+</body>
+</html>

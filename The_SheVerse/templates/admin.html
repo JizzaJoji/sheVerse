@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* ── Page ── */
+    .admin-page {
+        position: relative; z-index: 1;
+        padding: calc(var(--nav-h) + 5rem) 3rem 6rem;
+        max-width: 900px; margin: 0 auto;
+    }
+
+    /* ── Hero & Navigation ── */
+    .admin-hero { text-align: center; margin-bottom: 4rem; }
+    .admin-eyebrow {
+        display: block; font-size: 0.65rem; letter-spacing: 0.35em;
+        text-transform: uppercase; color: var(--accent); margin-bottom: 1.2rem;
+        opacity: 0; animation: sv-fadeUp 0.8s 0.2s forwards;
+    }
+    .admin-hero h1 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: clamp(2.4rem, 5.5vw, 4rem);
+        font-weight: 300; line-height: 1.1; margin-bottom: 1.5rem;
+        opacity: 0; animation: sv-fadeUp 0.9s 0.35s forwards;
+    }
+    .admin-hero h1 em {
+        font-style: italic;
+        background: linear-gradient(135deg, var(--accent) 0%, var(--gold) 60%, var(--accent2) 100%);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    /* Back to Home Button */
+    .back-home-btn {
+        display: inline-flex; align-items: center; gap: 0.6rem;
+        font-family: 'Josefin Sans', sans-serif;
+        font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.2em;
+        color: var(--muted); text-decoration: none;
+        padding: 0.6rem 1.2rem; border: 1px solid var(--border);
+        border-radius: 40px; transition: all 0.3s ease;
+        margin-top: 1rem;
+    }
+    .back-home-btn:hover {
+        color: var(--accent); border-color: var(--accent);
+        transform: translateX(-5px);
+    }
+
+    /* ── Stats bar ── */
+    .admin-stats {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 1rem;
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 16px; padding: 1rem 1.8rem; margin-bottom: 2.5rem;
+        opacity: 0; animation: sv-fadeUp 0.8s 0.6s forwards;
+    }
+    .admin-stats-count {
+        font-size: 0.65rem; font-weight: 600; letter-spacing: 0.18em;
+        text-transform: uppercase; color: var(--muted);
+        display: flex; align-items: center; gap: 0.6rem;
+    }
+    .admin-stats-count strong {
+        font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-style: italic;
+        background: linear-gradient(135deg, var(--accent), var(--gold));
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    /* ── Section Headers ── */
+    .section-divider {
+        margin: 4rem 0 2rem; border-bottom: 1px solid var(--border);
+        padding-bottom: 1rem; display: flex; align-items: center; gap: 1rem;
+    }
+    .section-divider h2 {
+        font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 300;
+        letter-spacing: 0.05em; color: var(--text);
+    }
+
+    /* ── Card Styles ── */
+    .card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 20px; padding: 2rem 2.2rem;
+        position: relative; overflow: hidden; margin-bottom: 1.5rem;
+        opacity: 0; transform: translateY(20px);
+        transition: transform 0.45s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s, border-color 0.4s, opacity 0.4s;
+    }
+    .card.in-view { opacity: 1; transform: translateY(0); }
+    .card:hover { transform: translateY(-5px); box-shadow: var(--glow); border-color: rgba(232,160,191,0.25); }
+    .card h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; font-style: italic; margin-bottom: 0.75rem; background: linear-gradient(135deg, var(--text) 0%, var(--accent) 120%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    
+    /* Message specific styling */
+    .msg-email { font-size: 0.7rem; color: var(--accent); letter-spacing: 0.05em; display: block; margin-bottom: 1rem; }
+
+    .tag-chip {
+        display: inline-flex; align-items: center; gap: 0.35rem;
+        background: rgba(232,160,191,0.08); border: 1px solid rgba(232,160,191,0.22);
+        color: var(--accent); border-radius: 40px; padding: 0.18rem 0.7rem;
+        font-size: 0.6rem; font-weight: 600; text-transform: uppercase;
+    }
+
+    /* Buttons */
+    .btn-ok, .btn-no {
+        display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 1.6rem; border-radius: 40px;
+        font-family: 'Josefin Sans', sans-serif; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.18em;
+        text-transform: uppercase; text-decoration: none; border: 1px solid; transition: all 0.3s; margin-right: 0.6rem;
+    }
+    .btn-ok { background: rgba(48,200,112,0.08); border-color: rgba(48,200,112,0.3); color: #30c870; }
+    .btn-ok:hover { background: rgba(48,200,112,0.2); box-shadow: 0 0 22px rgba(48,200,112,0.25); transform: translateY(-2px); }
+    .btn-no { background: rgba(224,57,106,0.08); border-color: rgba(224,57,106,0.28); color: #e0396a; }
+    .btn-no:hover { background: rgba(224,57,106,0.18); box-shadow: 0 0 22px rgba(224,57,106,0.2); transform: translateY(-2px); }
+
+    @keyframes sv-fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<div class="admin-page">
+
+    <div class="admin-hero">
+        <span class="admin-eyebrow">✦ &nbsp; Command Center &nbsp; ✦</span>
+        <h1>Admin <em>Dashboard</em></h1>
+        <a href="{{ url_for('home') }}" class="back-home-btn">← Back to Galaxy</a>
+    </div>
+
+    <div class="admin-stats">
+        <div class="admin-stats-count">
+            <strong>{{ stories|length + contact_messages|length }}</strong>
+            Total Notifications
+        </div>
+        <span class="live-badge"><span class="live-dot"></span> Active Session</span>
+    </div>
+
+    <div class="section-divider">
+        <h2>✦ Pending Nominations</h2>
+    </div>
+
+    {% for s in stories %}
+    <div class="card">
+        <h3>{{ s.name }} ({{ s.category_id }})</h3>
+        <p><strong>Tag:</strong> {{ s.tag }}</p>
+        <p>{{ s.long_story }}</p>
+        <a href="{{ url_for('approve_story', id=s.id) }}" class="btn-ok">Approve</a>
+        <a href="{{ url_for('reject_story', id=s.id) }}" class="btn-no">Reject</a>
+    </div>
+    {% else %}
+    <p style="color: var(--muted); font-size: 0.8rem; text-align: center;">No pending nominations at this time.</p>
+    {% endfor %}
+
+    <div class="section-divider">
+        <h2>✦ Contact Us Messages</h2>
+    </div>
+
+    {% for m in contact_messages %}
+    <div class="card">
+        <h3>From: {{ m.name }}</h3>
+        <span class="msg-email">{{ m.email }}</span>
+        <p>{{ m.message }}</p>
+        <a href="#" class="btn-no" style="opacity: 0.5; pointer-events: none;">Archive (Incoming)</a>
+    </div>
+    {% else %}
+    <p style="color: var(--muted); font-size: 0.8rem; text-align: center;">The inbox is currently empty.</p>
+    {% endfor %}
+
+</div>
+
+<script>
+    /* Tag Chip Logic */
+    document.querySelectorAll('.card p:first-of-type').forEach(p => {
+        const strong = p.querySelector('strong');
+        if (!strong || strong.textContent !== "Tag:") return;
+        const raw = p.childNodes;
+        raw.forEach(node => {
+            if (node.nodeType === 3 && node.textContent.trim()) {
+                const chip = document.createElement('span');
+                chip.className = 'tag-chip';
+                chip.textContent = node.textContent.trim();
+                node.replaceWith(chip);
+            }
+        });
+    });
+
+    /* Scroll Reveal */
+    const cards = document.querySelectorAll('.card');
+    const obs = new IntersectionObserver(entries => {
+        entries.forEach((e, i) => {
+            if (e.isIntersecting) {
+                setTimeout(() => e.target.classList.add('in-view'), i * 110);
+                obs.unobserve(e.target);
+            }
+        });
+    }, { threshold: 0.1 });
+    cards.forEach(c => obs.observe(c));
+
+    /* Star Trail Cursor */
+    document.addEventListener('mousemove', function(e) {
+        const trail = document.createElement('div');
+        trail.className = 'star-trail';
+        trail.style.left = e.clientX + 'px';
+        trail.style.top = e.clientY + 'px';
+        const driftX = (Math.random() - 0.5) * 6;
+        const driftY = (Math.random() - 0.5) * 6;
+        trail.style.transform = `translate(${driftX}px, ${driftY}px)`;
+        document.body.appendChild(trail);
+        setTimeout(() => trail.remove(), 700);
+    });
+</script>
+
+{% endblock %}
